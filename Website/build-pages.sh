@@ -16,15 +16,29 @@ python3 Website/site.py "$site" --base-path "$base_path"
 sips -c 980 980 Packaging/Branding/MacDreamView.png --out "$site/icon.png" > /dev/null
 sips -Z 256 "$site/icon.png" > /dev/null
 
-if ! "$SWIFT" package "$@" dump-symbol-graph --minimum-access-level public --skip-synthesized-members > "$work/symbols.log" 2>&1; then
-    cat "$work/symbols.log" >&2
-    exit 1
-fi
-cat "$work/symbols.log"
+# Some SwiftPM versions also try the test bundle, which has no module to read, and report
+# failure after writing every library. Clear old output, then judge the result by whether
+# the libraries are there.
+modules=(GoveeKit CaptureKit ColourEngine SyncEngine)
+rm -rf .build/*/symbolgraph
+status=0
+"$SWIFT" package "$@" dump-symbol-graph --minimum-access-level public --skip-synthesized-members > "$work/symbols.log" 2>&1 || status=$?
 graphs="$(sed -n 's/^Files written to //p' "$work/symbols.log")"
+for module in "${modules[@]}"; do
+    if [[ -z "$graphs" || ! -s "$graphs/$module.symbols.json" ]]; then
+        cat "$work/symbols.log" >&2
+        printf 'No symbol graph was produced for %s.\n' "$module" >&2
+        exit 1
+    fi
+done
+if [[ "$status" -eq 0 ]]; then
+    cat "$work/symbols.log"
+else
+    printf 'SwiftPM could not read every target, but all %s libraries are ready.\n' "${#modules[@]}"
+fi
 
 # DocC expects one primary module per archive. Include that module's extension graphs.
-for module in GoveeKit CaptureKit ColourEngine SyncEngine; do
+for module in "${modules[@]}"; do
     catalog="$work/$module.docc"
     mkdir "$catalog"
     cp "Website/API/$module.md" Website/API/theme-settings.json "$catalog/"
