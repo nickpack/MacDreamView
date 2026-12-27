@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html"><img src="icon.png" alt="" width="32" height="32">MacDreamView</a>
+  <div class="find">
+    <input id="search" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off">
+    <ul id="results" hidden></ul>
+  </div>
+  <div class="links">{{source}}</div>
+</header>
+<div class="guide">
+  <nav class="side" aria-label="Documentation"><details open><summary>All pages</summary>{{navigation}}</details></nav>
+  <main id="main"><article>{{body}}</article><nav class="steps" aria-label="Previous and next page">{{steps}}</nav></main>
+  <nav class="contents" aria-label="On this page">{{contents}}</nav>
+</div>
+<script src="search.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

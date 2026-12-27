@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run beside the SwiftPM resource bundle and forward signals directly to capture.
+exec /usr/local/libexec/macdreamview/capture "$@"

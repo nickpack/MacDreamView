@@ -1,0 +1,12 @@
+{
+  "theme": {
+    "color": {
+      "documentation-intro-fill": "#071242",
+      "documentation-intro-accent": "#29cfe8",
+      "documentation-intro-figure": "#ffffff",
+      "documentation-intro-title": "#ffffff",
+      "documentation-intro-eyebrow": "#d5dcfb",
+      "link": { "light": "#0b4fd0", "dark": "#7fd6ff" }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# SwiftPM and Xcode build products
+/.build/
+/.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.app/
+*.dSYM/
+*.xcarchive/
+*.xcresult/
+
+# Local test outputs
+/coverage/
+*.profraw
+*.profdata
+*.log
+
+# macOS and local configuration
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local tooling
+.agents/
+.claude/
+.codex/
+.cursor/
+AGENTS.md
+CLAUDE.md
+
+# Release output and signing files
+*.pkg
+*.dmg
+*.p12
+*.cer
+*.mobileprovision
+
+# Editors and Python
+.vscode/
+.idea/
+*.swp
+__pycache__/

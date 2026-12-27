@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacDreamView</title>
+<meta name="description" content="A free, simple macOS menu bar app that matches Govee lights to what's on your screen.">
+<meta property="og:title" content="MacDreamView">
+<meta property="og:description" content="Match your Govee lights to what's on your Mac's screen.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html"><img src="icon.png" alt="" width="32" height="32">MacDreamView</a>
+  <nav class="links" aria-label="Main"><a href="setup.html">Setup</a><a href="devices.html">Lights</a><a href="#developers">Developers</a>{{source}}</nav>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="pitch">
+      <h1>Your lights, matched to your screen</h1>
+      <p>MacDreamView is a free menu bar app that makes your Govee lights follow what's on your Mac. No account, and nothing leaves your network.</p>
+      <div class="actions">{{download}}</div>
+      <p class="small">macOS 14 or later. The installer needs Apple Silicon.</p>
+    </div>
+    <div class="demo">
+      <div class="stage">
+        <canvas id="glow" width="64" height="40" aria-hidden="true"></canvas>
+        <div class="desk">
+          <div class="bar" id="left" aria-hidden="true"></div>
+          <div class="monitor"><canvas id="screen" width="320" height="180" role="img" aria-label="An animated picture on a monitor, with a light bar on each side showing the colours at its edges"></canvas></div>
+          <div class="bar" id="right" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="scenes" role="group" aria-label="Demo picture">
+        <button type="button" data-scene="sunset" aria-pressed="true">Sunset</button>
+        <button type="button" data-scene="reef" aria-pressed="false">Reef</button>
+        <button type="button" data-scene="arcade" aria-pressed="false">Arcade</button>
+        <button type="button" id="play">Pause</button>
+      </div>
+      <p class="small">The bars are reading this picture live, in the same way as the app: six areas down each side.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Set up in four steps</h2>
+    <ol class="setup">
+      <li><strong>Turn on LAN Control</strong><span>It's in your light's settings in the Govee Home app.</span></li>
+      <li><strong>Install the app</strong><span>macOS will ask you to approve it the first time.</span></li>
+      <li><strong>Choose a monitor and lights</strong><span>Both are in the MacDreamView menu.</span></li>
+      <li><strong>Allow screen access</strong><span>The app reads colours. It never saves or sends pictures.</span></li>
+    </ol>
+    <p><a href="setup.html#set-up">Follow the full setup guide</a>, or see <a href="setup.html#if-something-isnt-working">what to do if something isn't working</a>.</p>
+  </section>
+
+  <section class="band tint">
+    <h2>Supported lights</h2>
+    <ul class="lights">
+      <li><strong>H6056</strong><span>Flow Plus Light Bars</span><em class="tested">Tested</em></li>
+      <li><strong>H6046</strong><span>RGBIC TV Light Bars</span><em>Preview</em></li>
+      <li><strong>H6047</strong><span>RGBIC Gaming Light Bars</span><em>Preview</em></li>
+      <li><strong>H6609</strong><span>Gaming Light Strip G1</span><em>Preview</em></li>
+    </ul>
+    <p>Preview lights are based on other people's published findings and haven't been tested with this app. <a href="devices.html">See the details, or add your own light</a>.</p>
+  </section>
+
+  <section class="band" id="developers">
+    <h2>For developers and testers</h2>
+    <div class="pair">
+      <div><h3>Guides</h3><ul class="cards">{{guides}}</ul></div>
+      <div><h3>Swift API</h3><ul class="cards">{{modules}}</ul></div>
+    </div>
+  </section>
+</main>
+<footer><p>Made by Nikki James Pack. <a href="licence.html">MIT licence</a>. Not affiliated with Govee.</p></footer>
+<script src="demo.js"></script>
+</body>
+</html>
