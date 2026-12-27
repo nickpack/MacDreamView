@@ -1,0 +1,7 @@
+# This doesnt have external dependencies yet, but it will inevitably in time.
+version: 2
+updates:
+  - package-ecosystem: "swift"
+    directory: "/"
+    schedule:
+      interval: "weekly"
