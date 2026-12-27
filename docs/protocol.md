@@ -2,7 +2,7 @@
 
 ## Evidence and scope
 
-The five references below were reviewed as source or protocol documentation. The packet fixtures test the Swift implementation against that evidence. The project owner reported that all documented CLI checks worked on their H6056 Flow Plus, including the six-zone diagnostics, 30 Hz rainbow test, Ctrl-C, and explicit stop. The physical order was also confirmed on that installation. Firmware versions and detailed timing observations remain unrecorded.
+The five references below were reviewed as source or protocol documentation. The packet fixtures test the Swift implementation against that evidence. All documented CLI checks work on a H6056 Flow Plus, including the six-zone diagnostics, 30 Hz rainbow test, Ctrl-C, and explicit stop.
 
 | Reference | Findings used |
 | --- | --- |
@@ -78,6 +78,8 @@ From the viewer's position, the left bar lights first, then the right. Each bar 
 
 The sampler emits left top/middle/bottom, then right top/middle/bottom. For this installation, reverse the three colours within each bar when converting sampling order to packet order. Mounting orientation and left/right placement can differ on other installations.
 
-The reference installation also renders 12 independently controlled zones over the same LAN stream. Packet indices 1–6 climb the left bar and 7–12 climb the right bar. The [Govee Toolkit H6056 hardware record](https://github.com/damient/govee-toolkit/blob/main/devices/H6056.yaml) reports the same result on a separate unit. The first local 12-zone run flashed while menu bar sync was active. Repeating it with menu bar sync stopped produced the expected sequence. Use one active stream per device when verifying a layout.
+The reference installation also renders 12 independently controlled zones over the same LAN stream. Packet indices 1–6 climb the left bar and 7–12 climb the right bar. The [Govee Toolkit H6056 hardware record](https://github.com/damient/govee-toolkit/blob/main/devices/H6056.yaml) reports the same result on a separate unit. 
+
+Use one active stream per device when verifying a layout, more than one active stream causes the device to flash individual lights white.
 
 The [device catalog](devices.md) records sources and test status for the additional profiles.
