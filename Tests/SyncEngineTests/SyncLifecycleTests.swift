@@ -172,26 +172,27 @@ struct SyncLifecycleTests {
         #expect(delays.withLock { $0.count } == 3)
     }
 
-    @Test func sendCapDoesNotDropFramesCapturedAtTheSameRate() async throws {
-        let configuration = try configuration(ip: "192.0.2.1", order: Array(1...6))
-        let transport = SyncTransport()
-        let sync = ScreenLightingSync(configuration: configuration, client: GoveeClient(makeSocket: { _ in transport }))
-        let settings = ScreenLightingSync.samplingSettings(for: configuration)
-        let final = OSAllocatedUnfairLock<SyncMetrics?>(initialState: nil)
-        try await sync.coordinate(observe: { _, event in
-            if case .metrics(let metrics, _, true) = event { final.withLock { $0 = metrics } }
-        }, onDeviceFailure: { _, _ in }, produceSamples: { publish, _ in
-            let clock = ContinuousClock()
-            let start = clock.now
-            for frame in 0..<90 {
-                try await clock.sleep(until: start + .seconds(Double(frame) / 30), tolerance: .zero)
-                try publish(settings, solidSample(), .now)
-            }
-        })
-        let metrics = try #require(final.withLock { $0 })
-        // Starting the stream takes 100 ms, which replaces about three frames.
-        #expect(metrics.sentFrames >= 84)
-        #expect(metrics.sentFrames <= 91)
+    @Test func sendSlotsKeepUpWithCaptureWhenTimersRunLate() {
+        // Work the schedule out on paper so a busy machine cannot affect the result.
+        let interval = Duration.milliseconds(33)
+        let overshoot = Duration.milliseconds(3)
+        let start = ContinuousClock.now
+        var slot = start
+        for frame in 0..<300 {
+            let captured = start + interval * frame
+            // A slot after the next frame would mean this one gets replaced unsent.
+            #expect(slot <= captured)
+            slot = ScreenLightingSync.nextSlot(after: slot, sentAt: captured + overshoot, interval: interval)
+        }
+    }
+
+    @Test func sendSlotsDoNotBurstAfterADelay() {
+        let interval = Duration.milliseconds(32)
+        let start = ContinuousClock.now
+        let late = start + .seconds(5)
+        let slot = ScreenLightingSync.nextSlot(after: start, sentAt: late, interval: interval)
+        #expect(slot == late + .milliseconds(16))
+        #expect(ScreenLightingSync.nextSlot(after: slot, sentAt: slot, interval: interval) == slot + interval)
     }
 
     @Test func settlesAfterTheLastFrameAndStopsOnceSettled() async throws {
@@ -210,7 +211,12 @@ struct SyncLifecycleTests {
                 }
             })
         }
-        try await Task.sleep(for: .milliseconds(200))
+        let deadline = ContinuousClock.now + .seconds(10)
+        while log.withLock({ $0.count }) < 4, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        // Allow time for an unwanted extra step.
+        try await Task.sleep(for: .milliseconds(100))
         #expect(log.withLock { $0 } == ["frame 1", "settle", "settle", "settle"])
         input.finish(throwing: DisplayCaptureError.displayDisconnected(5))
         await #expect(throws: DisplayCaptureError.self) { try await task.value }

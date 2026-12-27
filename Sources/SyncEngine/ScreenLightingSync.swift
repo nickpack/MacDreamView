@@ -419,9 +419,7 @@ public struct ScreenLightingSync: Sendable {
                 // Replayed colours have no new capture timestamp to include in the latency figures.
                 let age = pending.fresh ? pending.frame.receivedAt.duration(to: sentAt) : nil
                 state.withLock { $0.recordSend(age: age) }
-                // Schedule from the previous slot so timer overshoot cannot add up and
-                // skip captured frames. The half interval stops a late send causing a burst.
-                eligibleAt = max(eligibleAt + sendInterval, sentAt + sendInterval / 2)
+                eligibleAt = Self.nextSlot(after: eligibleAt, sentAt: sentAt, interval: sendInterval)
                 if !reportedStable, sentAt >= stableAt {
                     reportedStable = true
                     onStable()
@@ -430,6 +428,16 @@ public struct ScreenLightingSync: Sendable {
             }
             replay = false
         }
+    }
+
+    /// The earliest time for the next send.
+    ///
+    /// Counts from the previous slot so timer overshoot cannot add up and skip captured
+    /// frames. The half interval stops a late send causing a burst.
+    static func nextSlot(
+        after slot: ContinuousClock.Instant, sentAt: ContinuousClock.Instant, interval: Duration
+    ) -> ContinuousClock.Instant {
+        max(slot + interval, sentAt + interval / 2)
     }
 
     static func canRetry(_ error: any Error) -> Bool {
